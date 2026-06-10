@@ -1,0 +1,8 @@
+# Core (hybrid retrieval + eval run with only these, no API key, no GPU)
+numpy>=1.26
+rank-bm25>=0.2.2
+model2vec>=0.3        # static semantic embeddings, runs on CPU, no torch
+
+# Optional: the grounded-answer layer (imported lazily, only when you generate)
+#   needs ANTHROPIC_API_KEY
+anthropic>=0.40

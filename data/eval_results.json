@@ -1,0 +1,22 @@
+{
+  "corpus_docs": 17,
+  "gold_questions": 25,
+  "k": 5,
+  "results": {
+    "sparse": {
+      "hit@5": 0.96,
+      "mrr": 0.853,
+      "recall@5": 0.96
+    },
+    "dense": {
+      "hit@5": 1.0,
+      "mrr": 0.95,
+      "recall@5": 1.0
+    },
+    "hybrid": {
+      "hit@5": 1.0,
+      "mrr": 0.921,
+      "recall@5": 1.0
+    }
+  }
+}
