@@ -113,7 +113,48 @@ python -m app.main eval --corpus my/corpus.json --gold my/gold.json
 | `app/generate.py` | grounded answer with citations and abstention |
 | `app/rag.py` | ingest, retrieve, confidence gate, answer |
 | `app/main.py` | the CLI |
+| `app/observability.py` | optional Sentry spans, off unless a DSN is set |
 | `eval/harness.py` | hit@k, MRR, recall@k across the three modes |
+| `scripts/root_cause.py` | localize a context-loss bug from a Sentry trace via Gemini |
+| `tests/` | pytest suite (no API key, no network) |
+
+## Tracing (optional)
+
+Every stage that decides what the model sees is instrumented, so a wrong answer
+can be traced to the decision that caused it. Tracing is off by default and adds
+no dependency: it turns on only when `sentry-sdk` is installed and `SENTRY_DSN`
+is set, and otherwise every span is a silent no-op.
+
+```bash
+pip install sentry-sdk
+export SENTRY_DSN="https://...ingest.sentry.io/..."
+python -m app.main ask "How long is the RX-500 warranty?"
+```
+
+The spans are `rag.answer` (query, mode, confidence, abstained), `rag.retrieve`
+(n_hits, top_score, hit_ids), `rag.build_prompt` (total vs max context chars,
+n_dropped, dropped_ids, a `context.truncated_chars` measurement, and a
+warning-level event when anything is dropped), and `rag.generate` (token counts
+and stop_reason). The `build_prompt` span is what makes context truncation
+visible instead of silent.
+
+When a trace shows a truncated request that produced a wrong answer, hand the
+exported trace and the source to Gemini to localize it:
+
+```bash
+pip install google-genai
+export GEMINI_API_KEY=...
+python scripts/root_cause.py --trace trace.json app/generate.py app/rag.py
+# or, with no key, print the paste-ready prompt:
+python scripts/root_cause.py --print-prompt --trace trace.json app/generate.py
+```
+
+## Tests
+
+```bash
+pip install pytest
+python -m pytest
+```
 
 ## Design choices worth noticing
 
